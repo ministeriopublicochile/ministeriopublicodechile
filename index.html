@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro Vehicular</title>
+  <!-- Importar la librería de Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <h1>Registro de Vehículos</h1>
+
+  <!-- Formulario -->
+  <form id="formVehiculo">
+    <label>Propietario: <input type="text" id="propietario" required></label><br>
+    <label>Placa: <input type="text" id="placa" required></label><br>
+    <label>Marca: <input type="text" id="placa" required></label><br>
+    <label>Modelo: <input type="text" id="modelo" required></label><br>
+    <label>Año: <input type="number" id="anio" required></label><br>
+    <button type="submit">Registrar</button>
+  </form>
+
+  <h2>Vehículos registrados</h2>
+  <ul id="listaVehiculos"></ul>
+
+  <script>
+    // 🔑 Reemplaza con tus credenciales de Supabase
+    const SUPABASE_URL = "https://dulnpqgwizgxwbwzwcmw.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR1bG5wcWd3aXpneHdid3p3Y213Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUwNjU5NzUsImV4cCI6MjA4MDY0MTk3NX0.jNc4gobtsvyJ1HcmIzwrXBBALcXM5DH4405_cCWGhKs";
+    const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const form = document.getElementById("formVehiculo");
+    const lista = document.getElementById("listaVehiculos");
+
+    // Guardar vehículo
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const propietario = document.getElementById("propietario").value;
+      const placa = document.getElementById("placa").value;
+      const modelo = document.getElementById("modelo").value;
+      const anio = document.getElementById("anio").value;
+
+      const { error } = await supabase
+        .from("vehiculos")
+        .insert([{ propietario, placa, modelo, año: anio }]);
+
+      if (error) {
+        alert("Error: " + error.message);
+      } else {
+        alert("Vehículo registrado con éxito");
+        cargarVehiculos();
+      }
+    });
+
+    // Consultar vehículos
+    async function cargarVehiculos() {
+      const { data, error } = await supabase.from("vehiculos").select("*");
+      lista.innerHTML = "";
+      if (data) {
+        data.forEach(v => {
+          const li = document.createElement("li");
+          li.textContent = `${v.propietario} - ${v.placa} (${v.modelo}, ${v.año})`;
+          lista.appendChild(li);
+        });
+      }
+    }
+
+    cargarVehiculos();
+  </script>
+</body>
+</html>
